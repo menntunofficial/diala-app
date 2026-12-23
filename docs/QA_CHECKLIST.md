@@ -1,7 +1,7 @@
 # Manual QA checklist (real phones)
 
 Run on at least: one Samsung, one Vivo, one Xiaomi/Redmi, one Oppo/Realme. Each phone dual-SIM: work SIM +
-personal SIM. Record results in the table at the bottom. **Status: not run yet.**
+personal SIM. Record results in the table at the bottom. **Status: not run on real phones yet.** The emulator results (Android 10, one SIM) are in `CHECKPOINTS.md`.
 
 ## A. First run
 1. Fresh install → language → intro → login with a temporary password → forced password change.
