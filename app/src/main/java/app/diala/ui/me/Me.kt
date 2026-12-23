@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -211,7 +212,7 @@ fun ClosesScreen(n: Nav, vm: ClosesVm = hiltViewModel()) {
             StateBox(st, onRefresh = { vm.load() }) { c ->
                 ListScreen {
                     item { DCard { Column {
-                        Text(stringResource(R.string.closes_summary, c.bookings, Fmt.money(c.bookingValue)), style = MaterialTheme.typography.titleMedium)
+                        Text(pluralStringResource(R.plurals.closes_summary, c.bookings, c.bookings, Fmt.money(c.bookingValue)), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.commission, Fmt.money(c.commission)), style = MaterialTheme.typography.bodyLarge)
                         c.target?.achievedPct?.let { pct ->
                             Spacer(Modifier.height(8.dp))
@@ -284,7 +285,7 @@ fun TrackingInfoScreen(n: Nav, vm: TrackedVm = hiltViewModel()) {
                     Text(stringResource(if (t.workingHoursOnly) R.string.hours_only_yes else R.string.hours_only_no))
                     Text(stringResource(R.string.manager_sees), style = MaterialTheme.typography.bodyMedium)
                 } } }
-                t.consentText?.let { item { SectionTitle(stringResource(R.string.your_consent, t.consentVersion ?: "", Fmt.date(t.consentAcceptedAt))); DCard { Text(it) } } }
+                t.consentText?.let { item { SectionTitle(stringResource(R.string.your_consent, listOfNotNull(t.consentVersion, t.consentAcceptedAt?.let { a -> Fmt.date(a) }).joinToString(", "))); DCard { Text(it) } } }
                 bottomSpace()
             }
         }

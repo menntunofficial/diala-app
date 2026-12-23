@@ -2,7 +2,7 @@
 <resources>
     <string name="about">जानकारी</string>
     <string name="accept">मैं सहमत हूँ</string>
-    <string name="accept_prefix">इस्तेमाल करें: </string>
+    <string name="accept_value">इस्तेमाल करें: %1$s</string>
     <string name="add_followup">फ़ॉलो-अप जोड़ें</string>
     <string name="add_lead">लीड जोड़ें</string>
     <string name="add_lead_note">अगर यह नंबर पहले से है, तो Diala पुरानी लीड खोल देगा।</string>
@@ -54,7 +54,10 @@
     <string name="choose_language">अपनी भाषा चुनें</string>
     <string name="choose_project">प्रोजेक्ट चुनें</string>
     <string name="clear">हटाएँ</string>
-    <string name="closes_summary">%1$d बुकिंग · %2$s</string>
+    <plurals name="closes_summary">
+        <item quantity="one">%1$d बुकिंग · %2$s</item>
+        <item quantity="other">%1$d बुकिंग · %2$s</item>
+    </plurals>
     <string name="commission">कमाया कमीशन: %1$s</string>
     <string name="commission_short">कमीशन %1$s</string>
     <string name="confirm_password">नया पासवर्ड दोबारा</string>
@@ -64,7 +67,10 @@
     <string name="consent_version">सहमति टेक्स्ट वर्ज़न %1$s</string>
     <string name="current_password">अस्थायी / मौजूदा पासवर्ड</string>
     <string name="day">दिन</string>
-    <string name="days_n">%1$d दिन</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
     <string name="decline">मना करें और लॉग आउट करें</string>
     <string name="device_revoked">इस फ़ोन की जगह दूसरा फ़ोन जोड़ा गया है। कृपया फिर से लॉग इन करें।</string>
     <string name="device_wait_text">यह आपके अकाउंट के लिए नया फ़ोन है। एडमिन की मंज़ूरी का इंतज़ार है। उनसे Diala डैशबोर्ड में मंज़ूरी देने को कहें, फिर दोबारा जाँचें दबाएँ।</string>
@@ -165,7 +171,10 @@
     <string name="notif_outcome_text">आफ़्टर-कॉल शीट भरने के लिए दबाएँ। Diala पहले से भर सकता है।</string>
     <string name="notif_stopped">Diala ने ट्रैकिंग रोक दी — ठीक करने के लिए दबाएँ</string>
     <string name="notif_stopped_permissions">Diala की ज़रूरी अनुमति बंद कर दी गई है।</string>
-    <string name="notif_stuck">%1$d रिकॉर्डिंग अपलोड होने का इंतज़ार कर रही हैं</string>
+    <plurals name="notif_stuck">
+        <item quantity="one">%1$d रिकॉर्डिंग अपलोड होने का इंतज़ार कर रही है</item>
+        <item quantity="other">%1$d रिकॉर्डिंग अपलोड होने का इंतज़ार कर रही हैं</item>
+    </plurals>
     <string name="notif_stuck_text">इंटरनेट जाँचें। Diala → मैं → फ़ोन हेल्थ खोलें।</string>
     <string name="notif_tracking">Diala काम की कॉल ट्रैक कर रहा है</string>
     <string name="notif_tracking_text">सिर्फ़ काम वाला SIM। क्या ट्रैक होता है, देखने के लिए दबाएँ।</string>
@@ -276,7 +285,10 @@
     <string name="vo_no_show">नहीं आए</string>
     <string name="vo_not_interested">दिलचस्पी नहीं</string>
     <string name="vo_reschedule">समय बदला</string>
-    <string name="waiting_to_sync">%1$d बदलाव सिंक होने बाकी</string>
+    <plurals name="waiting_to_sync">
+        <item quantity="one">%1$d बदलाव सिंक होना बाकी</item>
+        <item quantity="other">%1$d बदलाव सिंक होने बाकी</item>
+    </plurals>
     <string name="week">हफ़्ता</string>
     <string name="what_is_tracked">क्या ट्रैक होता है</string>
     <string name="why_callback">कॉलबैक करना है</string>
@@ -290,5 +302,25 @@
     <string name="work_sim_present">काम वाला SIM मौजूद</string>
     <string name="work_sim_text">Diala सिर्फ़ आपके काम वाले SIM की कॉल ट्रैक करता है। आपके एडमिन ने काम का नंबर %1$s रखा है।</string>
     <string name="work_sim_title">अपना काम वाला SIM चुनें</string>
-    <string name="your_consent">आपकी सहमति (वर्ज़न %1$s, %2$s)</string>
+    <string name="your_consent">आपकी सहमति (वर्ज़न %1$s)</string>
+    <string name="fs_due">बाकी</string>
+    <string name="fs_overdue">समय निकल गया</string>
+    <string name="fs_done_on_time">समय पर हुआ</string>
+    <string name="fs_done_late">देर से हुआ</string>
+    <string name="fs_cancelled">रद्द</string>
+    <string name="vs_scheduled">तय है</string>
+    <string name="dir_outgoing">आउटगोइंग</string>
+    <string name="dir_incoming">इनकमिंग</string>
+    <string name="dir_missed">मिस्ड</string>
+    <string name="dir_rejected">काटी गई</string>
+    <string name="dir_blocked">ब्लॉक</string>
+    <string name="ft_whatsapp">WhatsApp</string>
+    <string name="gps_failed">आपकी लोकेशन नहीं मिली। GPS चालू करें या बाहर जाएं, फिर Refresh location दबाएं।</string>
+    <string name="greet_morning">सुप्रभात! Diala से आपका आज का दिन।</string>
+    <string name="greet_afternoon">नमस्ते! Diala से आपका आज का दिन।</string>
+    <string name="greet_evening">शुभ संध्या! Diala से आपका आज का दिन।</string>
+    <plurals name="behind_target">
+        <item quantity="one">आप टारगेट से %1$d कॉल पीछे हैं, %2$d घंटे बाकी</item>
+        <item quantity="other">आप टारगेट से %1$d कॉल पीछे हैं, %2$d घंटे बाकी</item>
+    </plurals>
 </resources>

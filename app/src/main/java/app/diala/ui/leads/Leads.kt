@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,7 +102,7 @@ fun LeadsScreen(n: Nav, vm: LeadsVm = hiltViewModel()) {
                 Pick(stringResource(R.string.f_project), cfg?.projects?.firstOrNull { it.id == f.projectId }?.name, cfg?.projects?.map { it.name }.orEmpty()) { name ->
                     vm.set(f.copy(projectId = cfg?.projects?.firstOrNull { it.name == name }?.id))
                 }
-                Pick(stringResource(R.string.f_untouched), f.untouchedDays?.let { stringResource(R.string.days_n, it) }, listOf("3", "7", "15", "30")) {
+                Pick(stringResource(R.string.f_untouched), f.untouchedDays?.let { pluralStringResource(R.plurals.days_n, it, it) }, listOf("3", "7", "15", "30")) {
                     vm.set(f.copy(untouchedDays = it?.toIntOrNull()))
                 }
                 Pick(stringResource(R.string.f_sort), sortLabel(f.sort), listOf("next_followup_at", "-last_contact_at", "-created_at", "name")) {

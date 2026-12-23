@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,8 +54,6 @@ import app.diala.ui.components.StateBox
 import app.diala.ui.components.StatusChip
 import app.diala.ui.components.TempChip
 import app.diala.ui.components.bottomSpace
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
@@ -83,11 +82,7 @@ class MyDayVm @Inject constructor(
 
     @SuppressLint("MissingPermission")
     fun checkIn(onDone: (SubmitResult) -> Unit) = viewModelScope.launch {
-        val loc = runCatching {
-            if (app.diala.tracking.Phone.has(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION))
-                LocationServices.getFusedLocationProviderClient(ctx).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
-            else null
-        }.getOrNull()
+        val loc = runCatching { app.diala.tracking.Phone.currentLocation(ctx) }.getOrNull()
         onDone(actions.checkIn(loc?.latitude, loc?.longitude))
     }
     fun checkOut(onDone: (SubmitResult) -> Unit) = viewModelScope.launch { onDone(actions.checkOut()) }
@@ -112,9 +107,14 @@ fun MyDayScreen(n: Nav, snack: SnackbarHostState, vm: MyDayVm = hiltViewModel())
 
     StateBox(st, onRefresh = { vm.load() }) { d ->
         ListScreen {
-            item { d.greeting?.let { Text(it, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp)) } }
+            // Greeting is built on the phone so it fits the time of day and the chosen language.
+            item {
+                val hour = java.time.LocalTime.now().hour
+                Text(stringResource(when { hour < 12 -> R.string.greet_morning; hour < 17 -> R.string.greet_afternoon; else -> R.string.greet_evening }),
+                    style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp))
+            }
             item { ProgressStrip(d) }
-            if (queued > 0) item { Text(stringResource(R.string.waiting_to_sync, queued), style = MaterialTheme.typography.bodyMedium,
+            if (queued > 0) item { Text(pluralStringResource(R.plurals.waiting_to_sync, queued, queued), style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 16.dp)) }
             item {
                 val today = LocalDate.now().toString()
@@ -179,7 +179,7 @@ private fun ProgressStrip(d: MyDay) {
             stringResource(R.string.ring_followups), if (p.followupsDone >= p.followupsDue) "green" else "yellow")
         p.siteVisitsToday?.let { Ring(if (it > 0) 1f else 0f, "$it", stringResource(R.string.ring_visits), "blue") }
     }
-    p.nudge?.let { StatusChip(it, p.colour, p.colourReason, Modifier.padding(horizontal = 16.dp)) }
+    p.nudge?.let { StatusChip(nudgeText(it), p.colour, p.colourReason, Modifier.padding(horizontal = 16.dp)) }
 }
 
 @Composable
@@ -231,4 +231,12 @@ fun VoiceCard(title: String, obj: JsonObject) {
             }
         }
     }
+}
+
+
+/** The server's nudge is English ("You're 12 calls behind target, 3 hours left"); show it in the app's language. */
+@Composable
+private fun nudgeText(server: String): String {
+    val n = Regex("\\d+").findAll(server).map { it.value.toInt() }.toList()
+    return if (n.size == 2) pluralStringResource(R.plurals.behind_target, n[0], n[0], n[1]) else server
 }

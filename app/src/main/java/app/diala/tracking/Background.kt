@@ -90,6 +90,7 @@ class SyncWorker @AssistedInject constructor(
 /** Restart tracking after reboot and after an app update (queues survive both). */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         Work.schedule(ctx)
         Work.now(ctx, heartbeat = true)
     }

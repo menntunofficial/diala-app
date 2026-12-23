@@ -69,7 +69,7 @@ class Notifier @Inject constructor(@ApplicationContext private val ctx: Context)
     fun recordingsStuck(count: Int) {
         val n = NotificationCompat.Builder(ctx, CH_HEALTH)
             .setSmallIcon(R.drawable.ic_stat_diala)
-            .setContentTitle(ctx.getString(R.string.notif_stuck, count))
+            .setContentTitle(ctx.resources.getQuantityString(R.plurals.notif_stuck, count, count))
             .setContentText(ctx.getString(R.string.notif_stuck_text))
             .setAutoCancel(true).setContentIntent(open(EXTRA_OPEN, "health", 2)).build()
         runCatching { nm.notify(ID_STUCK, n) }

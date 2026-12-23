@@ -70,8 +70,6 @@ import app.diala.data.repo.ConfigRepo
 import app.diala.data.repo.SubmitResult
 import app.diala.tracking.Phone
 import app.diala.ui.components.DateTimeField
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +86,7 @@ import javax.inject.Inject
 class VisitVm @Inject constructor(private val actions: Actions, val configRepo: ConfigRepo, @ApplicationContext private val ctx: Context) : ViewModel() {
     val busy = MutableStateFlow(false)
     val location = MutableStateFlow<Triple<Double, Double, Float>?>(null)
+    val locating = MutableStateFlow(true)
     val photo = MutableStateFlow<File?>(null)
     val checkedIn = MutableStateFlow(false)
 
@@ -107,10 +106,9 @@ class VisitVm @Inject constructor(private val actions: Actions, val configRepo: 
     /** Fused location, high accuracy, only at check-in (never tracked otherwise). */
     @SuppressLint("MissingPermission")
     fun locate() = viewModelScope.launch {
-        if (!Phone.has(ctx, Manifest.permission.ACCESS_FINE_LOCATION)) return@launch
-        runCatching {
-            LocationServices.getFusedLocationProviderClient(ctx).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
-        }.getOrNull()?.let { location.value = Triple(it.latitude, it.longitude, it.accuracy) }
+        locating.value = true
+        Phone.currentLocation(ctx)?.let { location.value = Triple(it.latitude, it.longitude, it.accuracy) }
+        locating.value = false
     }
 
     /** Re-encodes the camera photo as JPEG ≤ 1 MB in app cache (our own copy; deleted after upload). */
@@ -198,6 +196,7 @@ fun CheckInScreen(n: app.diala.ui.main.Nav, visitId: String, snack: SnackbarHost
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val loc by vm.location.collectAsState()
+    val locating by vm.locating.collectAsState()
     val photo by vm.photo.collectAsState()
     val busy by vm.busy.collectAsState()
     val checkedIn by vm.checkedIn.collectAsState()
@@ -210,7 +209,7 @@ fun CheckInScreen(n: app.diala.ui.main.Nav, visitId: String, snack: SnackbarHost
     val controller = remember { LifecycleCameraController(ctx).apply { setEnabledUseCases(LifecycleCameraController.IMAGE_CAPTURE); cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA } }
 
     Page(stringResource(R.string.visit_checkin), n) {
-        Text(loc?.let { stringResource(R.string.gps_fix, "%.5f, %.5f".format(it.first, it.second), it.third.toInt()) } ?: stringResource(R.string.gps_waiting),
+        Text(loc?.let { stringResource(R.string.gps_fix, "%.5f, %.5f".format(it.first, it.second), it.third.toInt()) } ?: stringResource(if (locating) R.string.gps_waiting else R.string.gps_failed),
             style = MaterialTheme.typography.bodyLarge)
         OutlinedButton({ vm.locate() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.refresh_gps)) }
         if (camera) {
@@ -223,7 +222,7 @@ fun CheckInScreen(n: app.diala.ui.main.Nav, visitId: String, snack: SnackbarHost
                         override fun onError(e: ImageCaptureException) { camera = false }
                     })
             }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.take_photo)) }
-        } else {
+        } else if (!checkedIn) { // after check-in the photo is uploaded and deleted; nothing to retake
             OutlinedButton({ camera = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = Phone.has(ctx, Manifest.permission.CAMERA)) {
                 Text(if (photo != null) stringResource(R.string.photo_ready, (photo!!.length() / 1024).toInt()) else stringResource(R.string.add_photo))
             }

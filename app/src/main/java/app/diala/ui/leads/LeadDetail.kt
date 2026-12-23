@@ -1,5 +1,6 @@
 package app.diala.ui.leads
 
+import app.diala.ui.components.codeLabel
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -217,7 +218,7 @@ private fun TimelineItem(it: JsonObject, playing: String?, onPlay: (String) -> U
             when (type) {
                 "call" -> {
                     val dur = (it["duration_seconds"] as? JsonPrimitive)?.intOrNull ?: 0
-                    Text(listOfNotNull(it.s("direction"), Fmt.talk(dur), it.s("result_tag")).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                    Text(listOfNotNull(codeLabel(it.s("direction")), Fmt.talk(dur), it.s("result_tag")).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
                     it.s("summary")?.let { s -> Text("${stringResource(R.string.diala_ai)}: $s", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp)) }
                     it.s("next_step")?.let { s -> Text(stringResource(R.string.next_step, s), style = MaterialTheme.typography.bodyMedium) }
                     val id = it.s("id")
@@ -227,9 +228,12 @@ private fun TimelineItem(it: JsonObject, playing: String?, onPlay: (String) -> U
                     }
                 }
                 "note" -> (it.s("body") ?: (it["payload"] as? JsonObject)?.s("body"))?.let { b -> Text(b) }
-                "followup" -> Text(listOfNotNull(it.s("followup_type"), it.s("status"), it.s("note")).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                "followup" -> Text(listOfNotNull(codeLabel(it.s("followup_type")), codeLabel(it.s("status")), it.s("note")).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
                 else -> (it["payload"] as? JsonObject)?.let { p ->
-                    val text = listOfNotNull(p.s("to_name"), p.s("reason"), p.s("outcome"), p.s("note"), p.s("source"), p.s("status")).joinToString(" · ")
+                    // owner_change shows only the new owner's name; its reason is an internal code.
+                    val text = (if (type == "owner_change") listOfNotNull(p.s("to_name"))
+                        else listOfNotNull(p.s("to_name"), codeLabel(p.s("outcome")), p.s("note"), p.s("source"), codeLabel(p.s("status"))))
+                        .joinToString(" · ")
                     if (text.isNotBlank()) Text(text, style = MaterialTheme.typography.bodyMedium)
                 }
             }

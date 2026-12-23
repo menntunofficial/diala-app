@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.FiberNew
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +33,7 @@ fun statusStyle(colour: String?, dark: Boolean): StatusStyle = when (colour) {
     "green" -> StatusStyle(if (dark) Color(0xFF7BDCA0) else Color(0xFF1B7F45), if (dark) Color(0xFF173B27) else Color(0xFFE3F6EA), Icons.Filled.CheckCircle)
     "yellow" -> StatusStyle(if (dark) Color(0xFFFFD36B) else Color(0xFF8A5A00), if (dark) Color(0xFF3D3214) else Color(0xFFFFF3D6), Icons.Filled.Warning)
     "red" -> StatusStyle(if (dark) Color(0xFFFF9A8F) else Color(0xFFB3261E), if (dark) Color(0xFF45201C) else Color(0xFFFCE4E1), Icons.Filled.Error)
-    "blue" -> StatusStyle(if (dark) Color(0xFF9DB8FF) else Color(0xFF1F4FD1), if (dark) Color(0xFF1C2A4A) else Color(0xFFE6EDFF), Icons.Filled.FiberNew)
+    "blue" -> StatusStyle(if (dark) Color(0xFF9DB8FF) else Color(0xFF1F4FD1), if (dark) Color(0xFF1C2A4A) else Color(0xFFE6EDFF), Icons.Filled.Info)
     "purple" -> StatusStyle(if (dark) Color(0xFFD7B5FF) else Color(0xFF6A2FB5), if (dark) Color(0xFF33224A) else Color(0xFFF1E7FF), Icons.Filled.AutoAwesome)
     else -> StatusStyle(if (dark) Color(0xFFC4C6CF) else Color(0xFF5C5F67), if (dark) Color(0xFF2B2D33) else Color(0xFFEDEEF2), Icons.Filled.RemoveCircle)
 }

@@ -2,7 +2,7 @@
 <resources>
     <string name="about">About</string>
     <string name="accept">I accept</string>
-    <string name="accept_prefix">Use </string>
+    <string name="accept_value">Use %1$s</string>
     <string name="add_followup">Add follow-up</string>
     <string name="add_lead">Add lead</string>
     <string name="add_lead_note">If this number already exists, Diala opens the existing lead.</string>
@@ -54,7 +54,10 @@
     <string name="choose_language">Choose your language</string>
     <string name="choose_project">Choose project</string>
     <string name="clear">Clear</string>
-    <string name="closes_summary">%1$d bookings · %2$s</string>
+    <plurals name="closes_summary">
+        <item quantity="one">%1$d booking · %2$s</item>
+        <item quantity="other">%1$d bookings · %2$s</item>
+    </plurals>
     <string name="commission">Commission earned: %1$s</string>
     <string name="commission_short">Commission %1$s</string>
     <string name="confirm_password">Confirm new password</string>
@@ -64,7 +67,10 @@
     <string name="consent_version">Consent text version %1$s</string>
     <string name="current_password">Temporary / current password</string>
     <string name="day">Day</string>
-    <string name="days_n">%1$d days</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="decline">Decline and log out</string>
     <string name="device_revoked">This phone was replaced by another one. Please log in again.</string>
     <string name="device_wait_text">This is a new phone for your account. Waiting for your admin to approve this phone. Ask them to approve it in the Diala Dashboard, then tap Check again.</string>
@@ -165,7 +171,10 @@
     <string name="notif_outcome_text">Tap to fill the after-call sheet. Diala may pre-fill it.</string>
     <string name="notif_stopped">Diala stopped tracking — tap to fix</string>
     <string name="notif_stopped_permissions">A permission Diala needs was turned off.</string>
-    <string name="notif_stuck">%1$d recordings waiting to upload</string>
+    <plurals name="notif_stuck">
+        <item quantity="one">%1$d recording waiting to upload</item>
+        <item quantity="other">%1$d recordings waiting to upload</item>
+    </plurals>
     <string name="notif_stuck_text">Check your internet. Open Diala → Me → Phone health.</string>
     <string name="notif_tracking">Diala is tracking work calls</string>
     <string name="notif_tracking_text">Work SIM only. Tap to see what is tracked.</string>
@@ -276,7 +285,10 @@
     <string name="vo_no_show">No-show</string>
     <string name="vo_not_interested">Not interested</string>
     <string name="vo_reschedule">Rescheduled</string>
-    <string name="waiting_to_sync">%1$d changes waiting to sync</string>
+    <plurals name="waiting_to_sync">
+        <item quantity="one">%1$d change waiting to sync</item>
+        <item quantity="other">%1$d changes waiting to sync</item>
+    </plurals>
     <string name="week">Week</string>
     <string name="what_is_tracked">What is tracked</string>
     <string name="why_callback">Callback to return</string>
@@ -290,5 +302,25 @@
     <string name="work_sim_present">Work SIM present</string>
     <string name="work_sim_text">Diala tracks calls on your work SIM only. Your admin set your work number as %1$s.</string>
     <string name="work_sim_title">Choose your work SIM</string>
-    <string name="your_consent">Your consent (version %1$s, %2$s)</string>
+    <string name="your_consent">Your consent (version %1$s)</string>
+    <string name="fs_due">due</string>
+    <string name="fs_overdue">overdue</string>
+    <string name="fs_done_on_time">done on time</string>
+    <string name="fs_done_late">done late</string>
+    <string name="fs_cancelled">cancelled</string>
+    <string name="vs_scheduled">scheduled</string>
+    <string name="dir_outgoing">Outgoing</string>
+    <string name="dir_incoming">Incoming</string>
+    <string name="dir_missed">Missed</string>
+    <string name="dir_rejected">Rejected</string>
+    <string name="dir_blocked">Blocked</string>
+    <string name="ft_whatsapp">WhatsApp</string>
+    <string name="gps_failed">Couldn\'t get your location. Turn on GPS or step outside, then tap Refresh location.</string>
+    <string name="greet_morning">Good morning! Here\'s your day, from Diala.</string>
+    <string name="greet_afternoon">Good afternoon! Here\'s your day, from Diala.</string>
+    <string name="greet_evening">Good evening! Here\'s your day, from Diala.</string>
+    <plurals name="behind_target">
+        <item quantity="one">You\'re %1$d call behind target, %2$d hours left</item>
+        <item quantity="other">You\'re %1$d calls behind target, %2$d hours left</item>
+    </plurals>
 </resources>

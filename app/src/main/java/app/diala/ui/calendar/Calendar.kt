@@ -1,5 +1,6 @@
 package app.diala.ui.calendar
 
+import app.diala.ui.components.codeLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -138,7 +139,7 @@ private fun EventCard(e: CalendarEvent, n: Nav, onDone: () -> Unit, onReschedule
                 Text(e.leadName ?: e.leadPhone ?: "", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusChip(stringResource(if (isVisit) R.string.site_visit else R.string.followup) + " · " + (e.status ?: e.outcome ?: ""), e.colour, e.colourReason)
+                StatusChip(stringResource(if (isVisit) R.string.site_visit else R.string.followup) + (codeLabel(e.status ?: e.outcome)?.let { " · $it" } ?: ""), e.colour, e.colourReason)
             }
             e.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
@@ -153,3 +154,4 @@ private fun EventCard(e: CalendarEvent, n: Nav, onDone: () -> Unit, onReschedule
         }
     }
 }
+

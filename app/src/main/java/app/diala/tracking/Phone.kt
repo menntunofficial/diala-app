@@ -1,5 +1,6 @@
 package app.diala.tracking
 
+import kotlinx.coroutines.tasks.await
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -37,9 +38,55 @@ data class CallRow(val rowId: Long, val number: String?, val type: Int, val date
 
 /** Thin wrappers over Android APIs used by the tracker and the setup wizard. */
 object Phone {
+    /**
+     * One location fix for a check-in (never tracked otherwise). Tries Google's fused provider, then
+     * Android's own LocationManager (phones without Google Play services), then a recent last-known
+     * fix. Returns null if nothing arrives within ~30 s.
+     */
+    @android.annotation.SuppressLint("MissingPermission")
+    suspend fun currentLocation(ctx: Context): android.location.Location? {
+        if (!has(ctx, Manifest.permission.ACCESS_FINE_LOCATION) && !has(ctx, Manifest.permission.ACCESS_COARSE_LOCATION)) return null
+        val fused: android.location.Location? = kotlinx.coroutines.withTimeoutOrNull(12_000L) {
+            runCatching {
+                com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(ctx)
+                    .getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .await()
+            }.getOrNull()
+        }
+        if (fused != null) return fused
+        val lm = ctx.getSystemService(android.location.LocationManager::class.java) ?: return null
+        val providers = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+            .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        for (provider in providers) {
+            val fix = kotlinx.coroutines.withTimeoutOrNull(15_000) {
+                kotlinx.coroutines.suspendCancellableCoroutine<android.location.Location?> { cont ->
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        val signal = android.os.CancellationSignal()
+                        cont.invokeOnCancellation { signal.cancel() }
+                        lm.getCurrentLocation(provider, signal, ctx.mainExecutor) { if (cont.isActive) cont.resumeWith(Result.success(it)) }
+                    } else {
+                        val listener = object : android.location.LocationListener {
+                            override fun onLocationChanged(l: android.location.Location) { if (cont.isActive) cont.resumeWith(Result.success(l)) }
+                            @Deprecated("Deprecated in Java") override fun onStatusChanged(p: String?, s: Int, e: android.os.Bundle?) {}
+                            override fun onProviderEnabled(p: String) {}
+                            override fun onProviderDisabled(p: String) {}
+                        }
+                        cont.invokeOnCancellation { lm.removeUpdates(listener) }
+                        @Suppress("DEPRECATION")
+                        lm.requestSingleUpdate(provider, listener, android.os.Looper.getMainLooper())
+                    }
+                }
+            }
+            if (fix != null) return fix
+        }
+        return providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .filter { System.currentTimeMillis() - it.time < 10 * 60_000 }
+            .maxByOrNull { it.time }
+    }
+
     fun has(ctx: Context, p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
 
-    fun storageOk(ctx: Context): Boolean = Environment.isExternalStorageManager() ||
+    fun storageOk(ctx: Context): Boolean = (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) ||
         (if (Build.VERSION.SDK_INT >= 33) has(ctx, Manifest.permission.READ_MEDIA_AUDIO) else has(ctx, Manifest.permission.READ_EXTERNAL_STORAGE))
 
     fun notificationsOk(ctx: Context): Boolean = if (Build.VERSION.SDK_INT >= 33)

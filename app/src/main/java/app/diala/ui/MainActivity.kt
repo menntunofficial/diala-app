@@ -59,7 +59,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Lead phone numbers, AI summaries and recordings are on main screens: block screenshots there. */
     fun secure(on: Boolean) {
-        if (on) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        // The dev flavour (fake data only) allows screenshots for QA; prod always blocks them.
+        if (on && app.diala.BuildConfig.FLAVOR != "dev") window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 }

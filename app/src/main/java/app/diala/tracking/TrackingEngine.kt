@@ -160,11 +160,18 @@ class TrackingEngine @Inject constructor(
             }
             val byId = out.calls.associateBy { it.deviceCallId }
             val rejected = out.rejected.associate { it.deviceCallId to it.reason }
-            db.calls().upsert(batch.map { c ->
+            // A call counts as sent only once the server returned its id or rejected it; anything it left
+            // out stays queued for the next cycle (sync is idempotent by device_call_id), so its recording
+            // can still be uploaded.
+            val updated = batch.map { c ->
                 val s = byId[c.deviceCallId]
-                c.copy(sent = true, callId = s?.callId ?: c.callId, leadId = s?.leadId ?: c.leadId, rejectedReason = rejected[c.deviceCallId])
-            })
+                val reason = rejected[c.deviceCallId]
+                c.copy(sent = s != null || reason != null, callId = s?.callId ?: c.callId,
+                    leadId = s?.leadId ?: c.leadId, rejectedReason = reason)
+            }
+            db.calls().upsert(updated)
             settings.set(Settings.K.lastCallSync, System.currentTimeMillis())
+            if (updated.any { !it.sent }) break
             if (batch.size < minOf(cfg.syncBatchMax, 500)) break
         }
     }

@@ -199,7 +199,7 @@ fun AfterCallSheet(call: EndedCall, onDismiss: () -> Unit, snack: SnackbarHostSt
                                 }
                                 val taken = k in f.accepted
                                 FilterChip(selected = taken, onClick = { if (!taken) vm.accept(k, v) },
-                                    label = { Text((if (taken) "✓ " else stringResource(R.string.accept_prefix)) + label) })
+                                    label = { Text(if (taken) "✓ $label" else stringResource(R.string.accept_value, label)) })
                             }
                         }
                     }

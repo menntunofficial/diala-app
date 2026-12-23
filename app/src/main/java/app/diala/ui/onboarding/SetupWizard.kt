@@ -58,6 +58,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -93,20 +94,24 @@ class SetupVm @Inject constructor(
         val p = Phone.permissions(ctx)
         val cfg = runCatching { configRepo.current() }.getOrNull()
         val folder = engine.recordingFolders(cfg).firstOrNull()?.absolutePath
-        val s = state.value
-        state.value = s.copy(folder = folder, privateDialer = Oem.usesPrivateDialer(ctx), checks = listOf(
+        val autostart = settings.get(Settings.K.autostartConfirmed) == true
+        val recorder = settings.get(Settings.K.recorderConfirmed) == true
+        val battery = Phone.batteryOptimisationOff(ctx)
+        val privateDialer = Oem.usesPrivateDialer(ctx)
+        // Apply atomically on the latest state so a running test call's result is never overwritten.
+        state.update { s -> s.copy(folder = folder, privateDialer = privateDialer, checks = listOf(
             Check("phone", p["call_log"] == true && p["phone_state"] == true && p["phone_numbers"] == true && p["call_phone"] == true),
             Check("notifications", p["notifications"] == true),
             Check("files", p["storage"] == true),
             Check("location_camera", p["location"] == true && p["camera"] == true, required = false),
-            Check("battery", Phone.batteryOptimisationOff(ctx)),
-            Check("autostart", settings.get(Settings.K.autostartConfirmed) == true),
-            Check("recorder", settings.get(Settings.K.recorderConfirmed) == true),
+            Check("battery", battery),
+            Check("autostart", autostart),
+            Check("recorder", recorder),
             Check("folder", folder != null),
             Check("test_call", s.testCallSeen && s.testRecordingSeen),
             Check("storage_space", Phone.freeStorageMb() > 500),
             Check("auto_time", Phone.autoTime(ctx)),
-        ))
+        )) }
     }
 
     fun confirm(key: androidx.datastore.preferences.core.Preferences.Key<Boolean>) = viewModelScope.launch { settings.set(key, true); refresh() }
@@ -115,7 +120,7 @@ class SetupVm @Inject constructor(
     fun startTestCall() {
         testJob?.cancel()
         testStart = System.currentTimeMillis()
-        state.value = state.value.copy(testRunning = true, testCallSeen = false, testRecordingSeen = false)
+        state.update { it.copy(testRunning = true, testCallSeen = false, testRecordingSeen = false) }
         testJob = viewModelScope.launch {
             val subId = settings.get(Settings.K.workSubId)
             val ids = settings.get(Settings.K.workAccountIds)?.split("|")?.toSet().orEmpty()
@@ -126,11 +131,11 @@ class SetupVm @Inject constructor(
                 val call = rows.any { it.date >= testStart - 5_000 && it.duration >= 3 && Logic.isWorkSim(it.accountId, ids, subId, slot, ids.any { i -> i.length > 12 }) }
                 val rec = engine.newestRecording(testStart - 5_000)
                 if (rec != null) settings.set(Settings.K.recordingFolder, rec.parent)
-                state.value = state.value.copy(testCallSeen = call, testRecordingSeen = rec != null)
+                state.update { it.copy(testCallSeen = call, testRecordingSeen = rec != null) }
                 if (call && rec != null) break
                 delay(3_000)
             }
-            state.value = state.value.copy(testRunning = false)
+            state.update { it.copy(testRunning = false) }
             refresh()
         }
     }
@@ -216,7 +221,7 @@ fun SetupWizardScreen(onPassed: () -> Unit, vm: SetupVm = hiltViewModel()) {
                 Manifest.permission.READ_PHONE_NUMBERS, Manifest.permission.CALL_PHONE))
             "notifications" -> if (Build.VERSION.SDK_INT >= 33) phonePerms.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
                 else Oem.startFirst(ctx, listOf(Oem.appDetails(ctx)))
-            "files" -> if (!Oem.startFirst(ctx, listOf(Oem.allFilesIntent(ctx)))) phonePerms.launch(
+            "files" -> if (Build.VERSION.SDK_INT < 30 || !Oem.startFirst(ctx, listOf(Oem.allFilesIntent(ctx)))) phonePerms.launch(
                 if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_AUDIO) else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
             "location_camera" -> phonePerms.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.CAMERA))
             "battery" -> Oem.startFirst(ctx, listOf(Oem.batteryIntent(ctx), Oem.appDetails(ctx)))
