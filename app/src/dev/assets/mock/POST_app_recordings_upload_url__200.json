@@ -1,0 +1,1 @@
+{"url": "https://mock-s3.local/file", "method": "PUT", "headers": {"Content-Type": "audio/mp4"}, "s3_key": "t/4fb912e4-9001-4407-93e2-4f72c0d3afb9/rec/2026/12/23/00ba22ce-df81-47fb-adc0-bac4d7d125ca/0fb28932-10d6-4212-9d25-3083bae654bb-14008a92.m4a", "expires_in": 900}

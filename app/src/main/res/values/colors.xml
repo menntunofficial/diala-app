@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand placeholders: swap here and in ui/theme/Brand.kt when the brand assets arrive -->
+    <color name="diala_primary">#1F5EFF</color>
+    <color name="diala_background">#FAFBFF</color>
+    <color name="ic_launcher_background">#1F5EFF</color>
+</resources>
